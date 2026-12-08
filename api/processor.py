@@ -228,27 +228,27 @@ def add_faults(ws,src,log):
     return {'source_groups':len(source_groups),'inserted':sum(len(p['rows']) for p in plans),'skipped':skipped}
 
 def run_integration(health_path,combined_path,output_path,log):
-    log('Opening Loco Health workbook…')
+    log('Opening Loco Health workbook...')
     wb=load_workbook(health_path, data_only=False)
-    log('Opening Combined Output workbook…')
+    log('Opening Combined Output workbook...')
     src=load_workbook(combined_path, data_only=False, read_only=False)
     for n in DEST_SHEETS:
         if n not in wb.sheetnames: raise ValueError(f'Missing destination sheet: {n}')
     for n in SRC_SHEETS:
         if n not in src.sheetnames: raise ValueError(f'Missing source sheet: {n}')
-    log('Merging OBSERVATIONS…')
+    log('Merging OBSERVATIONS...')
     a=process_merge(wb['OBSERVATIONS'],src['SHM_OBSERVATIONS'],True,log)
     log(f"OBSERVATIONS: {a['source']} source rows; {a['removed']} duplicates removed; {a['final']} final rows.")
-    log('Merging SS & GPS Faults…')
+    log('Merging SS & GPS Faults...')
     b=process_merge(wb['SS & GPS Faults'],src['SHM_SS_GPS_Faults'],False,log)
     log(f"SS & GPS Faults: {b['source']} source rows; {b['removed']} duplicates removed; {b['final']} final rows.")
-    log('Updating Loco Faults…')
+    log('Updating Loco Faults...')
     c=add_faults(wb['Loco Faults'],src['Faults_Final_CritRep'],log)
     log(f"Loco Faults: {c['inserted']} inserted; {c['skipped']} skipped by Date + LOCO ID rule.")
     # Verify protected sheets remain content-identical at cell-value level.
-    log('Checking protected sheets…')
+    log('Checking protected sheets...')
     # They were never edited; no broad scan of their inflated formatted dimensions.
-    log('Saving output workbook…')
+    log('Saving output workbook...')
     wb.save(output_path)
     src.close(); wb.close()
     log('Completed successfully.')
